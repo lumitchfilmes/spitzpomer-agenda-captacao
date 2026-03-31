@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agenda de Captação · Spitz Pomer</title>
+
+  <!-- ============================================================
+       FONTE
+  ============================================================ -->
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       VARIÁVEIS DE IDENTIDADE — Spitz Pomer
+    ============================================================ */
+    :root {
+      --verde-escuro:   #1A5C38;
+      --verde-medio:    #236B44;
+      --laranja:        #F5921E;
+      --laranja-claro:  #FDE8C8;
+      --branco:         #FFFFFF;
+      --cinza-fundo:    #F7F7F5;
+      --cinza-cartao:   #FFFFFF;
+      --cinza-borda:    #E2E2DC;
+      --cinza-texto:    #2A2A2A;
+      --cinza-mudo:     #777770;
+      --fonte:          'Nunito', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--fonte);
+      background: var(--cinza-fundo);
+      color: var(--cinza-texto);
+      min-height: 100vh;
+      padding: 0 0 3rem;
+    }
+
+    /* ============================================================
+       CABEÇALHO
+    ============================================================ -->
+    ============================================================ */
+    header {
+      background: var(--verde-escuro);
+      padding: 1.75rem 2rem;
+      color: var(--branco);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .cabecalho-texto h1 { font-size: 1.35rem; font-weight: 800; }
+    .cabecalho-texto p  { font-size: 0.82rem; opacity: 0.8; margin-top: 2px; }
+
+    /* ============================================================
+       FAIXA DE DESTAQUE — laranja
+    ============================================================ */
+    .faixa-sessoes {
+      background: var(--laranja);
+      color: var(--branco);
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px;
+      letter-spacing: 0.04em;
+    }
+
+    /* ============================================================
+       CONTAINER PRINCIPAL
+    ============================================================ */
+    main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 0;
+    }
+
+    /* ============================================================
+       CARD "PRÓXIMA SESSÃO"
+    ============================================================ */
+    .proxima-sessao {
+      background: var(--verde-escuro);
+      color: var(--branco);
+      border-radius: 16px;
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+    }
+    .proxima-sessao .rotulo {
+      font-size: 0.72rem;
+      opacity: 0.65;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+    .proxima-sessao .data-destaque { font-size: 1.3rem; font-weight: 800; }
+    .proxima-sessao .dia-semana    { font-size: 0.8rem; opacity: 0.7; margin-top: 2px; }
+    .proxima-sessao .semana-tag {
+      display: inline-block;
+      background: rgba(245,146,30,0.25);
+      color: var(--laranja);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+      margin-top: 6px;
+    }
+    .contagem { text-align: right; }
+    .contagem .numero  { font-size: 2.2rem; font-weight: 800; line-height: 1; color: var(--laranja); }
+    .contagem .legenda { font-size: 0.72rem; opacity: 0.7; margin-top: 2px; }
+
+    /* ============================================================
+       BARRA DE PROGRESSO
+    ============================================================ */
+    .progresso-wrap { margin-bottom: 1.25rem; }
+    .progresso-topo {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--cinza-mudo);
+      margin-bottom: 6px;
+    }
+    .barra-fundo {
+      background: var(--cinza-borda);
+      border-radius: 99px;
+      height: 6px;
+      overflow: hidden;
+    }
+    .barra-preenchimento {
+      height: 100%;
+      background: linear-gradient(90deg, var(--laranja), var(--verde-escuro));
+      border-radius: 99px;
+      transition: width 0.5s ease;
+    }
+
+    /* ============================================================
+       NAVEGAÇÃO POR MÊS
+    ============================================================ */
+    .nav-meses {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    .btn-mes {
+      font-family: var(--fonte);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 99px;
+      border: 1.5px solid var(--cinza-borda);
+      background: var(--cinza-cartao);
+      color: var(--cinza-mudo);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-mes:hover { border-color: var(--verde-medio); color: var(--verde-escuro); }
+    .btn-mes.ativo {
+      background: var(--verde-escuro);
+      color: var(--branco);
+      border-color: var(--verde-escuro);
+    }
+    .btn-mes.tem-realizada { border-color: var(--laranja); }
+
+    /* ============================================================
+       GRID DE SESSÕES (2 por mês)
+    ============================================================ */
+    .grid-sessoes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 1.25rem;
+    }
+
+    /* ============================================================
+       CARTÃO DE SESSÃO
+    ============================================================ */
+    .cartao-sessao {
+      background: var(--cinza-cartao);
+      border: 1.5px solid var(--cinza-borda);
+      border-radius: 14px;
+      padding: 1rem 1.1rem;
+      cursor: pointer;
+      transition: border-color 0.15s;
+      user-select: none;
+    }
+    .cartao-sessao:hover { border-color: var(--verde-medio); }
+    .cartao-sessao.ativo {
+      border-color: var(--verde-escuro);
+      box-shadow: 0 0 0 3px rgba(26,92,56,0.1);
+    }
+    .cartao-sessao.realizado { opacity: 0.55; }
+
+    .sessao-semana-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--laranja);
+      margin-bottom: 6px;
+    }
+    .sessao-dia {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--cinza-texto);
+      line-height: 1;
+      margin-bottom: 3px;
+    }
+    .sessao-data-completa {
+      font-size: 0.78rem;
+      color: var(--cinza-mudo);
+      margin-bottom: 10px;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 99px;
+    }
+    .badge-proxima   { background: #E6F2EC; color: #1A5C38; }
+    .badge-agendada  { background: #F0F0F0; color: #666; border: 1px solid #ddd; }
+    .badge-realizada { background: #E6F2EC; color: #1A5C38; }
+    .badge-cancelada { background: #FDECEA; color: #B00020; }
+
+    /* ============================================================
+       PAINEL DE DETALHES
+    ============================================================ */
+    .painel-detalhe {
+      background: var(--cinza-cartao);
+      border: 1.5px solid var(--cinza-borda);
+      border-radius: 16px;
+      padding: 1.5rem;
+    }
+    .detalhe-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--cinza-borda);
+      margin-bottom: 1.25rem;
+    }
+    .detalhe-header .semana-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--laranja);
+      margin-bottom: 4px;
+    }
+    .detalhe-header .data-full { font-size: 1.25rem; font-weight: 800; }
+    .detalhe-header .dia-semana { font-size: 0.82rem; color: var(--cinza-mudo); margin-top: 2px; }
+
+    .campo { margin-bottom: 1rem; }
+    .campo label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--cinza-mudo);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+    .campo input[type="text"],
+    .campo textarea {
+      width: 100%;
+      font-family: var(--fonte);
+      font-size: 0.9rem;
+      padding: 10px 12px;
+      border: 1.5px solid var(--cinza-borda);
+      border-radius: 10px;
+      background: var(--cinza-fundo);
+      color: var(--cinza-texto);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .campo input[type="text"]:focus,
+    .campo textarea:focus { border-color: var(--verde-medio); }
+    .campo textarea { resize: vertical; min-height: 80px; }
+
+    .botoes-status { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1rem; }
+    .btn-status {
+      font-family: var(--fonte);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 7px 16px;
+      border-radius: 99px;
+      border: 1.5px solid var(--cinza-borda);
+      background: var(--cinza-fundo);
+      color: var(--cinza-mudo);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-status:hover { border-color: var(--verde-medio); }
+    .btn-status.ativo-agendada  { background: #F0F0F0; color: #444; border-color: #aaa; }
+    .btn-status.ativo-realizada { background: #E6F2EC; color: #1A5C38; border-color: #236B44; }
+    .btn-status.ativo-cancelada { background: #FDECEA; color: #B00020; border-color: #E57373; }
+
+    .btn-salvar {
+      font-family: var(--fonte);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 10px 24px;
+      border-radius: 10px;
+      background: var(--verde-escuro);
+      color: var(--branco);
+      border: none;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn-salvar:hover { opacity: 0.88; }
+    .msg-salvo {
+      display: inline-block;
+      margin-left: 10px;
+      font-size: 0.8rem;
+      color: var(--verde-medio);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .msg-salvo.visivel { opacity: 1; }
+
+    @media (max-width: 520px) {
+      .grid-sessoes { grid-template-columns: 1fr; }
+      .proxima-sessao { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .contagem { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CABEÇALHO -->
+  <header>
+    <div style="width:54px;height:54px;background:rgba(255,255,255,0.15);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;">🌳</div>
+    <div class="logo-wrap-hidden" style="display:none"><img src="data:image/png;base64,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" alt="Spitz Pomer" />
+    </div>
+    <div class="cabecalho-texto">
+      <h1>Spitz Pomer</h1>
+      <p>Agenda de Captação · Abril – Setembro 2026</p>
+    </div>
+  </header>
+  <div class="faixa-sessoes">2 sessões mensais · Sextas da 1ª e 3ª semana</div>
+
+  <main>
+
+    <!-- Próxima sessão -->
+    <div class="proxima-sessao">
+      <div>
+        <p class="rotulo">próxima sessão</p>
+        <p class="data-destaque" id="proximaData">—</p>
+        <p class="dia-semana" id="proximaDiaSemana">—</p>
+        <span class="semana-tag" id="proximaSemanaTag"></span>
+      </div>
+      <div class="contagem">
+        <div class="numero" id="diasRestantes">—</div>
+        <div class="legenda">dias restantes</div>
+      </div>
+    </div>
+
+    <!-- Barra de progresso -->
+    <div class="progresso-wrap">
+      <div class="progresso-topo">
+        <span id="progressoTexto">0 de 12 sessões realizadas</span>
+        <span id="progressoPct">0%</span>
+      </div>
+      <div class="barra-fundo">
+        <div class="barra-preenchimento" id="barraFill" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- Navegação por mês -->
+    <div class="nav-meses" id="navMeses"></div>
+
+    <!-- Grid das 2 sessões do mês -->
+    <div class="grid-sessoes" id="gridSessoes"></div>
+
+    <!-- Painel de detalhes -->
+    <div class="painel-detalhe" id="painelDetalhe"></div>
+
+  </main>
+
+  <script>
+    // ============================================================
+    // DADOS — 2 sessões por mês (sextas da 1ª e 3ª semana)
+    // ============================================================
+    const SESSOES = [
+      { id:  0, mes: 'Abril',    semanaNum: 1, dia: '03', data: new Date(2026, 3,  3), semana: 'Sexta-feira' },
+      { id:  1, mes: 'Abril',    semanaNum: 3, dia: '17', data: new Date(2026, 3, 17), semana: 'Sexta-feira' },
+      { id:  2, mes: 'Maio',     semanaNum: 1, dia: '01', data: new Date(2026, 4,  1), semana: 'Sexta-feira' },
+      { id:  3, mes: 'Maio',     semanaNum: 3, dia: '15', data: new Date(2026, 4, 15), semana: 'Sexta-feira' },
+      { id:  4, mes: 'Junho',    semanaNum: 1, dia: '05', data: new Date(2026, 5,  5), semana: 'Sexta-feira' },
+      { id:  5, mes: 'Junho',    semanaNum: 3, dia: '19', data: new Date(2026, 5, 19), semana: 'Sexta-feira' },
+      { id:  6, mes: 'Julho',    semanaNum: 1, dia: '03', data: new Date(2026, 6,  3), semana: 'Sexta-feira' },
+      { id:  7, mes: 'Julho',    semanaNum: 3, dia: '17', data: new Date(2026, 6, 17), semana: 'Sexta-feira' },
+      { id:  8, mes: 'Agosto',   semanaNum: 1, dia: '07', data: new Date(2026, 7,  7), semana: 'Sexta-feira' },
+      { id:  9, mes: 'Agosto',   semanaNum: 3, dia: '21', data: new Date(2026, 7, 21), semana: 'Sexta-feira' },
+      { id: 10, mes: 'Setembro', semanaNum: 1, dia: '04', data: new Date(2026, 8,  4), semana: 'Sexta-feira' },
+      { id: 11, mes: 'Setembro', semanaNum: 3, dia: '18', data: new Date(2026, 8, 18), semana: 'Sexta-feira' },
+    ];
+
+    const MESES = [...new Set(SESSOES.map(s => s.mes))];
+
+    // ============================================================
+    // ESTADO
+    // ============================================================
+    let estado = SESSOES.map(() => ({ status: 'agendada', horario: '', obs: '' }));
+    let mesSelecionado = 'Abril';
+    let sessaoSelecionada = 0;
+
+    const HOJE = new Date(2026, 2, 31);
+
+    // ============================================================
+    // UTILITÁRIOS
+    // ============================================================
+    function diffDias(data) {
+      const a = new Date(HOJE); a.setHours(0,0,0,0);
+      const b = new Date(data); b.setHours(0,0,0,0);
+      return Math.round((b - a) / 86400000);
+    }
+
+    function proximaSessao() {
+      return SESSOES.find(s => diffDias(s.data) >= 0);
+    }
+
+    function labelSemana(num) {
+      return num === 1 ? '1ª semana' : '3ª semana';
+    }
+
+    function textoBadge(id) {
+      const ns = proximaSessao();
+      const st = estado[id].status;
+      if (st === 'realizada') return '<span class="badge badge-realizada">realizada</span>';
+      if (st === 'cancelada') return '<span class="badge badge-cancelada">cancelada</span>';
+      if (ns && ns.id === id) return '<span class="badge badge-proxima">próxima</span>';
+      return '<span class="badge badge-agendada">agendada</span>';
+    }
+
+    // ============================================================
+    // RENDERS
+    // ============================================================
+    function renderProxima() {
+      const ns = proximaSessao();
+      if (!ns) {
+        document.getElementById('proximaData').textContent = 'Todas concluídas';
+        document.getElementById('proximaDiaSemana').textContent = '';
+        document.getElementById('diasRestantes').textContent = '—';
+        document.getElementById('proximaSemanaTag').textContent = '';
+        return;
+      }
+      const diff = diffDias(ns.data);
+      document.getElementById('proximaData').textContent = ns.dia + ' de ' + ns.mes;
+      document.getElementById('proximaDiaSemana').textContent = ns.semana;
+      document.getElementById('diasRestantes').textContent = diff === 0 ? 'hoje' : diff;
+      document.getElementById('proximaSemanaTag').textContent = labelSemana(ns.semanaNum);
+      if (diff === 0) document.querySelector('.contagem .legenda').textContent = '';
+    }
+
+    function renderProgresso() {
+      const realizadas = estado.filter(e => e.status === 'realizada').length;
+      const pct = Math.round(realizadas / SESSOES.length * 100);
+      document.getElementById('barraFill').style.width = pct + '%';
+      document.getElementById('progressoTexto').textContent = realizadas + ' de ' + SESSOES.length + ' sessões realizadas';
+      document.getElementById('progressoPct').textContent = pct + '%';
+    }
+
+    function renderNavMeses() {
+      document.getElementById('navMeses').innerHTML = MESES.map(mes => {
+        const sessoesMes = SESSOES.filter(s => s.mes === mes);
+        const temRealizada = sessoesMes.some(s => estado[s.id].status === 'realizada');
+        return `<button class="btn-mes${mesSelecionado === mes ? ' ativo' : ''}${temRealizada && mesSelecionado !== mes ? ' tem-realizada' : ''}"
+                        onclick="selecionarMes('${mes}')">${mes}</button>`;
+      }).join('');
+    }
+
+    function renderGrid() {
+      const sessoesMes = SESSOES.filter(s => s.mes === mesSelecionado);
+      document.getElementById('gridSessoes').innerHTML = sessoesMes.map(s => {
+        const done = estado[s.id].status === 'realizada';
+        return `
+          <div class="cartao-sessao${sessaoSelecionada === s.id ? ' ativo' : ''}${done ? ' realizado' : ''}"
+               onclick="selecionarSessao(${s.id})">
+            <p class="sessao-semana-tag">${labelSemana(s.semanaNum)}</p>
+            <p class="sessao-dia">${s.dia}</p>
+            <p class="sessao-data-completa">${s.semana} · ${s.mes}</p>
+            ${textoBadge(s.id)}
+          </div>`;
+      }).join('');
+    }
+
+    function renderDetalhe() {
+      const s = SESSOES[sessaoSelecionada];
+      const e = estado[sessaoSelecionada];
+      const diff = diffDias(s.data);
+      const quando = diff > 0 ? `em ${diff} dias` : diff === 0 ? 'hoje' : `há ${Math.abs(diff)} dias`;
+
+      document.getElementById('painelDetalhe').innerHTML = `
+        <div class="detalhe-header">
+          <div>
+            <p class="semana-label">${labelSemana(s.semanaNum)} · ${s.mes} 2026</p>
+            <p class="data-full">${s.dia} de ${s.mes}</p>
+            <p class="dia-semana">${s.semana} · ${quando}</p>
+          </div>
+          <div>${textoBadge(sessaoSelecionada)}</div>
+        </div>
+
+        <p class="campo" style="margin-bottom:.5rem"><label>status da sessão</label></p>
+        <div class="botoes-status">
+          <button class="btn-status${e.status==='agendada'?' ativo-agendada':''}"  onclick="setStatus('agendada')">Agendada</button>
+          <button class="btn-status${e.status==='realizada'?' ativo-realizada':''}" onclick="setStatus('realizada')">Realizada</button>
+          <button class="btn-status${e.status==='cancelada'?' ativo-cancelada':''}" onclick="setStatus('cancelada')">Cancelada</button>
+        </div>
+
+        <div class="campo">
+          <label>horário da sessão</label>
+          <input type="text" id="inputHorario" placeholder="ex: 14h00" value="${e.horario}" />
+        </div>
+
+        <div class="campo">
+          <label>observações</label>
+          <textarea id="inputObs" placeholder="Anotações sobre a sessão...">${e.obs}</textarea>
+        </div>
+
+        <button class="btn-salvar" onclick="salvar()">Salvar</button>
+        <span class="msg-salvo" id="msgSalvo">✓ Salvo</span>
+      `;
+    }
+
+    // ============================================================
+    // AÇÕES
+    // ============================================================
+    function selecionarMes(mes) {
+      mesSelecionado = mes;
+      const primeira = SESSOES.find(s => s.mes === mes);
+      if (primeira) sessaoSelecionada = primeira.id;
+      renderNavMeses();
+      renderGrid();
+      renderDetalhe();
+    }
+
+    function selecionarSessao(id) {
+      sessaoSelecionada = id;
+      renderGrid();
+      renderDetalhe();
+    }
+
+    function setStatus(status) {
+      estado[sessaoSelecionada].status = status;
+      renderProxima();
+      renderProgresso();
+      renderNavMeses();
+      renderGrid();
+      renderDetalhe();
+    }
+
+    function salvar() {
+      estado[sessaoSelecionada].horario = document.getElementById('inputHorario').value;
+      estado[sessaoSelecionada].obs     = document.getElementById('inputObs').value;
+      const msg = document.getElementById('msgSalvo');
+      msg.classList.add('visivel');
+      setTimeout(() => msg.classList.remove('visivel'), 2000);
+    }
+
+    // ============================================================
+    // INICIALIZAÇÃO
+    // ============================================================
+    renderProxima();
+    renderProgresso();
+    renderNavMeses();
+    renderGrid();
+    renderDetalhe();
+  </script>
+
+</body>
+</html>
